@@ -1,4 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { EstadoLivro, LeituraBiblia } from '../dominio/biblia'
+import type { Ciclo } from '../dominio/ciclo'
+import type { EstudoAtivo, SessaoEstudo, Tema } from '../dominio/estudos'
+import type { Evento } from '../dominio/eventos'
+import type { FocoAtivo, Materia, SessaoFoco, Subtema } from '../dominio/foco'
 import type { Deposito, Meta, PassoMeta } from '../dominio/metas'
 import type {
   Ajuste,
@@ -27,6 +32,17 @@ export class Banco extends Dexie {
   metas!: EntityTable<Meta, 'id'>
   passosMeta!: EntityTable<PassoMeta, 'id'>
   depositos!: EntityTable<Deposito, 'id'>
+  leiturasBiblia!: EntityTable<LeituraBiblia, 'id'>
+  estadoLivros!: EntityTable<EstadoLivro, 'id'>
+  temas!: EntityTable<Tema, 'id'>
+  sessoesEstudo!: EntityTable<SessaoEstudo, 'id'>
+  estudoAtivo!: EntityTable<EstudoAtivo, 'id'>
+  materias!: EntityTable<Materia, 'id'>
+  subtemas!: EntityTable<Subtema, 'id'>
+  sessoesFoco!: EntityTable<SessaoFoco, 'id'>
+  focoAtivo!: EntityTable<FocoAtivo, 'id'>
+  eventos!: EntityTable<Evento, 'id'>
+  ciclos!: EntityTable<Ciclo, 'id'>
 
   /** Nome antigo do app. Não mudar: trocar criaria um banco vazio. */
   constructor(nome = 'passinhos') {
@@ -44,6 +60,19 @@ export class Banco extends Dexie {
       metas: 'id, ordem',
       passosMeta: 'id, metaId, ordem',
       depositos: 'id, metaId',
+    })
+    this.version(3).stores({
+      leiturasBiblia: 'id, livro, registroId',
+      estadoLivros: 'id',
+      temas: 'id',
+      sessoesEstudo: 'id, temaId, dia',
+      estudoAtivo: 'id',
+      materias: 'id, ordem',
+      subtemas: 'id, materiaId, ordem',
+      sessoesFoco: 'id, materiaId, subtemaId, dia',
+      focoAtivo: 'id',
+      eventos: 'id',
+      ciclos: 'id, inicio',
     })
   }
 }

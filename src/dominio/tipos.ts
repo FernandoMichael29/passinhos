@@ -79,7 +79,7 @@ export interface Registro {
   dia: Dia
   /** Tempo em segundos; quantidade na unidade do hábito. */
   valor: number
-  origem: 'manual' | 'atalho' | 'cronometro'
+  origem: 'manual' | 'atalho' | 'cronometro' | 'biblia'
   trechos: Trecho[]
   memo: string
   criadoEm: number

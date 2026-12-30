@@ -75,7 +75,8 @@ export function limitesDoPeriodo(unidade: Unidade, dia: Dia): [Dia, Dia] {
   return [dia, dia]
 }
 
-function somaEntre(totais: Totais, inicio: Dia, fim: Dia): number {
+export function somaEntre(totais: Totais, inicio: Dia, fim: Dia): number {
+  if (inicio === fim) return totais.get(inicio) ?? 0
   let soma = 0
   for (const [dia, valor] of totais) if (dia >= inicio && dia <= fim) soma += valor
   return soma
@@ -109,7 +110,7 @@ export function vezesNoPeriodo(regra: RegraHabito, totais: Totais, dia: Dia): { 
   return { feitas, alvo: f.vezes }
 }
 
-function unidadeCumprida(regra: RegraHabito, totais: Totais, dia: Dia): boolean {
+export function unidadeCumprida(regra: RegraHabito, totais: Totais, dia: Dia): boolean {
   const vezes = vezesNoPeriodo(regra, totais, dia)
   return vezes ? vezes.feitas >= vezes.alvo : progressoEm(regra, totais, dia).completo
 }

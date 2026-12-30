@@ -56,6 +56,13 @@ export function useDados() {
   })
 }
 
+/** Valor guardado em ajustes. `undefined` enquanto carrega, `null` se não existe. */
+export function useAjuste<T extends string | number | boolean>(chave: string): T | null | undefined {
+  return useLiveQuery(async () => ((await banco.ajustes.get(chave))?.valor ?? null) as T | null, [chave])
+}
+
+export const guardarAjuste = (chave: string, valor: string | number | boolean | null) => banco.ajustes.put({ chave, valor })
+
 export type Dados = NonNullable<ReturnType<typeof useDados>>
 
 /** Aberto pela Tela de Início? */

@@ -118,7 +118,7 @@ function FormValor({
   )
 }
 
-const ORIGEM = { manual: 'anotado', atalho: 'atalho', cronometro: 'cronômetro' } as const
+const ORIGEM = { manual: 'anotado', atalho: 'atalho', cronometro: 'cronômetro', biblia: 'leitura da Bíblia' } as const
 
 function LinhaRegistro({ habito, r, aberto, aoApagar }: { habito: Habito; r: Registro; aberto: boolean; aoApagar: () => void }) {
   const [editando, setEditando] = useState(aberto)

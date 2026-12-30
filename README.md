@@ -15,3 +15,5 @@ npm run e2e      # testes pela tela (usa o Edge instalado)
 ```
 
 Regras para não perder dados em atualizações: [src/banco/banco.ts](src/banco/banco.ts).
+
+Os temas da roleta ficam em [src/dados/temas](src/dados/temas), um JSON por categoria. A Bíblia usa a versificação tradicional da King James: 66 livros, 1.189 capítulos e 31.102 versículos, conferidos por teste.

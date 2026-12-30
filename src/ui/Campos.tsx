@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { lerNumero } from '../dominio/formato'
 import { CORES, type Cor } from '../dominio/tipos'
 import { PALETA } from './cores'
 import { Icone } from './Icone'
@@ -43,6 +44,47 @@ export function Chave({ nome, ligada, aoMudar, ajuda }: { nome: string; ligada: 
       </span>
       <input type="checkbox" role="switch" checked={ligada} onChange={(e) => aoMudar(e.target.checked)} />
     </label>
+  )
+}
+
+/** Duração em horas e minutos. Devolve segundos, ou `null` se algo não for número. */
+export function CampoDuracao({
+  legenda,
+  segundos,
+  comSegundos = false,
+  aoMudar,
+}: {
+  legenda: string
+  /** Valor inicial. */
+  segundos: number
+  comSegundos?: boolean
+  aoMudar: (segundos: number | null) => void
+}) {
+  const [partes, setPartes] = useState(() =>
+    [Math.floor(segundos / 3600), Math.floor((segundos % 3600) / 60), segundos % 60].map((n) => (segundos ? String(n) : '')),
+  )
+  return (
+    <div className="campo" role="group" aria-label={legenda}>
+      <span>{legenda}</span>
+      <div className="linha-campos">
+        {['Horas', 'Minutos', 'Segundos'].slice(0, comSegundos ? 3 : 2).map((nome, i) => (
+          <label key={nome} className="campo">
+            <span>{nome}</span>
+            <input
+              inputMode="numeric"
+              placeholder="0"
+              value={partes[i]}
+              onChange={(e) => {
+                const novas = partes.map((p, x) => (x === i ? e.target.value : p))
+                setPartes(novas)
+                const n = novas.map((p) => (p.trim() === '' ? 0 : lerNumero(p)))
+                aoMudar(n.includes(null) ? null : Math.round(n[0]! * 3600 + n[1]! * 60 + (comSegundos ? n[2]! : 0)))
+              }}
+            />
+          </label>
+        ))}
+      </div>
+    </div>
   )
 }
 

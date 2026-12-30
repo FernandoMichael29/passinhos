@@ -123,3 +123,18 @@ export async function concluirCronometro(db: Banco, agora = Date.now()): Promise
 }
 
 export const descartarCronometro = (db: Banco): Promise<void> => db.cronometroAtivo.delete('ativo')
+
+/** Quando ela guardou a primeira coisa, em qualquer parte do app. `null` = nada ainda. */
+export async function primeiroDado(db: Banco): Promise<number | null> {
+  const partes = await Promise.all(
+    [db.habitos, db.metas, db.leiturasBiblia, db.sessoesEstudo, db.sessoesFoco, db.eventos, db.ciclos].map(async (t) => {
+      let menor = Infinity
+      await db.table(t.name).each((l: { criadoEm: number }) => {
+        menor = Math.min(menor, l.criadoEm)
+      })
+      return menor
+    }),
+  )
+  const primeiro = Math.min(...partes)
+  return primeiro === Infinity ? null : primeiro
+}

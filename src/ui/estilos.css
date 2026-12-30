@@ -98,7 +98,9 @@ main > * { min-width: 0; }
 .dia-nome { font-size: 0.8rem; color: var(--suave); }
 .dia-nome.hoje { color: var(--acao); font-weight: 800; }
 .dia-numero { position: relative; width: 40px; height: 40px; display: grid; place-items: center; font-weight: 700; font-size: 0.95rem; }
-.anel { position: absolute; inset: 0; fill: none; stroke-width: 3.5; }
+/* O anel cheio tem fundo; sem isto ele cobriria o número. */
+.dia-numero, .calendario-numero { isolation: isolate; }
+.anel { position: absolute; inset: 0; z-index: -1; fill: none; stroke-width: 3.5; }
 .anel-fundo { stroke: #e3e5d3; }
 .anel-valor { stroke: #8fa788; stroke-linecap: round; }
 .anel.cheio .anel-fundo { fill: #dce2c9; }
@@ -375,3 +377,108 @@ dialog::backdrop { background: rgb(47 59 45 / 0.4); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Gráficos */
+.barra.trilho { background: #e3e5d3; }
+.numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.numeros > div { min-width: 0; }
+.numeros dt { font-size: 0.85rem; color: var(--suave); }
+.numeros dd:nth-of-type(1) { font-family: var(--titulo); font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
+.barras { display: grid; gap: 12px; }
+.barras li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: end; }
+.barras-nome { min-width: 0; overflow-wrap: anywhere; font-size: 0.95rem; }
+.barras-valor { font-weight: 700; font-size: 0.9rem; text-align: right; }
+.barras-valor svg { vertical-align: -3px; }
+.barras-trilho { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #ebe8d9; overflow: hidden; }
+.barras-trilho span { display: block; height: 100%; border-radius: 0 5px 5px 0; background: #7e9a77; }
+.legenda { display: flex; align-items: center; gap: 4px; }
+.legenda span { width: 16px; height: 16px; border-radius: 4px; }
+.legenda span:first-of-type { margin-left: 4px; }
+.legenda span:last-of-type { margin-right: 4px; }
+.calendario { display: grid; gap: 6px; }
+.calendario-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: stretch; }
+.calendario-nome { text-align: center; font-size: 0.78rem; color: var(--suave); padding-bottom: 4px; }
+.calendario-dia { min-height: 46px; display: grid; place-items: center; }
+.calendario-dia:disabled { opacity: 1; }
+.calendario-numero { position: relative; width: 40px; height: 40px; display: grid; place-items: center; font-weight: 600; font-size: 0.92rem; border-radius: 50%; }
+.calendario-dia.hoje .calendario-numero { color: #47593f; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.mapa-ano { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
+.mapa-nome { font-size: 0.8rem; color: var(--suave); }
+.mapa-mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; }
+.mapa-mes span { aspect-ratio: 1; border-radius: 3px; }
+.mapa-mes .sem { box-shadow: inset 0 0 0 1px var(--linha); }
+.mapa-horas { display: grid; grid-template-columns: 34px repeat(12, 1fr); gap: 2px; align-items: center; }
+.mapa-hora { font-size: 0.72rem; color: var(--suave); white-space: nowrap; width: 0; }
+.mapa-dia { font-size: 0.78rem; color: var(--suave); }
+.mapa-celula { height: 22px; border-radius: 4px; }
+.linha-dia { font-weight: 700; padding: 4px 0; }
+.ponto { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+
+/* Resumos */
+.convite { display: flex; align-items: center; background: var(--realce); border-radius: 18px; padding-right: 6px; }
+.convite-abrir { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; }
+.convite-abrir > span:first-child { font-size: 1.6rem; }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 26px; scrollbar-width: none; height: min(62dvh, 520px); }
+.slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 28px; font-size: 1.1rem; }
+.slide.tom-0 { background: #dce2c9; }
+.slide.tom-1 { background: #f6e6d6; }
+.slide.tom-2 { background: #dfe9ea; }
+.slide.tom-3 { background: #f4eccf; }
+.slide-emoji { font-size: 3.2rem; line-height: 1.1; }
+.slide-valor { font-family: var(--titulo); font-size: 2.1rem; line-height: 1.2; overflow-wrap: anywhere; }
+.slides-pontos { display: flex; justify-content: center; gap: 6px; }
+.slides-pontos span { width: 8px; height: 8px; border-radius: 50%; background: #cdd0bb; }
+.slides-pontos .atual { background: var(--acao); }
+
+/* Bíblia */
+.livros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.livro { position: relative; overflow: hidden; width: 100%; height: 100%; min-height: 78px; padding: 10px 6px 14px; border-radius: 16px; background: var(--branco); border: 1.5px solid var(--linha); display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; }
+.livro strong { font-size: 0.82rem; line-height: 1.2; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+.livro-estado { display: inline-flex; align-items: center; gap: 3px; font-size: 0.75rem; color: var(--suave); }
+.livro.concluido { background: #b7c6a5; border-color: #b7c6a5; }
+.livro.concluido .livro-estado { color: var(--texto); }
+.livro.andamento { background: #eef0e2; }
+.livro.foco { background: #f4eccf; border-color: #b79a43; }
+.livro.pulado { background: transparent; border-style: dashed; border-color: #b9bca6; }
+.livro-barra { position: absolute; inset: auto 0 0; height: 6px; background: #dfe2ce; }
+.livro-barra span { display: block; height: 100%; background: var(--acao); }
+.capitulo.parcial { background: #eef0e2; border-style: dashed; border-color: #8fa788; }
+.capitulo.lido { background: #b7c6a5; border-color: #b7c6a5; }
+.capitulo[aria-pressed='true'] { background: var(--acao); border-color: var(--acao); color: #fff; }
+.lendo { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 18px; }
+.lendo-corpo { flex: 1; min-width: 0; min-height: 44px; display: grid; align-content: center; text-align: left; }
+.menu .lendo-corpo span { flex: none; }
+
+/* Estudos */
+.roleta { position: relative; display: grid; justify-items: center; gap: 18px; overflow: hidden; }
+.roleta svg { width: min(100%, 330px); will-change: transform; }
+.roleta text { font: 700 8.6px var(--fonte); fill: var(--texto); }
+.roleta-ponteiro { position: absolute; z-index: 1; top: -2px; width: 0; height: 0; border: 11px solid transparent; border-top: 20px solid var(--acao); border-bottom: 0; }
+.tema { flex: 1; min-width: 0; min-height: 44px; display: grid; gap: 2px; text-align: left; overflow-wrap: anywhere; }
+
+/* Contador */
+.evento { border-radius: 22px; background: var(--fundo); overflow: hidden; }
+.evento.e-hoje { background: var(--forte); box-shadow: var(--sombra); }
+.evento-foto { display: block; width: 100%; height: 150px; object-fit: cover; }
+.campo .evento-foto { border-radius: 14px; }
+.evento-topo { display: flex; align-items: center; gap: 10px; padding: 14px 10px 0 14px; }
+.evento-topo .cartao-texto { flex: 1; }
+.evento-corpo { display: grid; justify-items: center; gap: 2px; padding: 10px 16px 18px; text-align: center; }
+.evento-numero { font-family: var(--titulo); font-size: 1.5rem; line-height: 1.3; }
+.evento-relogio { font-family: var(--titulo); font-size: 1.9rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.evento-hoje { font-family: var(--titulo); font-size: 2.1rem; }
+.evento-data { font-size: 0.9rem; margin-top: 4px; }
+
+/* Ciclo */
+.ciclo-status { text-align: center; }
+.fluxo .calendario-numero, .legenda-ciclo .fluxo { background: #dda58f; }
+.previsto .calendario-numero, .legenda-ciclo .previsto { background: #f8ebe4; box-shadow: inset 0 0 0 1.5px #a8705a; }
+.legenda-ciclo { display: flex; align-items: center; gap: 6px; }
+.legenda-ciclo span { width: 18px; height: 18px; border-radius: 50%; }
+.legenda-ciclo .previsto { margin-left: 12px; }
+.ciclos { display: grid; gap: 6px; }
+.ciclos button { width: 100%; min-height: 44px; padding: 6px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; text-align: left; }
+.ciclo-trilho { grid-column: 1 / -1; height: 14px; }
+.ciclo-trilho > span { display: block; height: 100%; border-radius: 0 7px 7px 0; background: #e6dccb; overflow: hidden; }
+.ciclo-trilho > span > span { display: block; height: 100%; background: #cf8a70; border-right: 2px solid var(--branco); }
+.ciclos .suave { grid-column: 1 / -1; }

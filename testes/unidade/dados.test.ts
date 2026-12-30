@@ -10,11 +10,15 @@ import {
   editarRegistro,
   excluirHabito,
   iniciarCronometro,
+  primeiroDado,
   registrar,
   salvarHabito,
   type DadosHabito,
 } from '../../src/banco/acoes'
 import { adicionarPasso, apagarMovimento, excluirMeta, movimentar, SaldoInsuficiente, salvarMeta } from '../../src/banco/acoesMetas'
+import { apagarLeitura, registrarLeitura } from '../../src/banco/acoesBiblia'
+import { iniciarEstudo, irParaApresentacao, terminarEstudo } from '../../src/banco/acoesEstudo'
+import { concluirFoco, criarSubtema, excluirMateria, excluirSubtema, iniciarFoco, salvarMateria } from '../../src/banco/acoesFoco'
 import { Banco } from '../../src/banco/banco'
 import { somarCentavos } from '../../src/dominio/metas'
 import { dobrar, gerarIcs } from '../../src/calendario/ics'
@@ -162,12 +166,35 @@ describe('backup', () => {
     expect(com((b) => (b.dados.regrasHabito = []))).toThrow(/sem meta/)
     expect(com((b) => (b.dados.habitos[0].cor = 'preto'))).toThrow(/inválido/)
   })
-  it.each([1, 2])('backup de exemplo da versão %i continua abrindo', async (v) => {
+  it.each([1, 2, 3])('backup de exemplo da versão %i continua abrindo', async (v) => {
     const arquivo = readFileSync(new URL(`../exemplos/exemplo-v${v}.json`, import.meta.url), 'utf8')
     await restaurar(db, lerBackup(arquivo), '1')
     expect(await db.habitos.count()).toBe(2)
-    expect(await db.registros.count()).toBe(2)
+    expect(await db.registros.count()).toBe(v === 3 ? 3 : 2)
+    expect(await db.leiturasBiblia.count()).toBe(v === 3 ? 2 : 0)
     expect(await db.metas.count()).toBe(v === 1 ? 0 : 2)
+  })
+  it('todas as tabelas vão e voltam iguais', async () => {
+    const v3 = lerBackup(readFileSync(new URL('../exemplos/exemplo-v3.json', import.meta.url), 'utf8'))
+    for (const t of TABELAS) if (t !== 'cronometroAtivo') expect(v3.dados[t].length, t).toBeGreaterThan(0)
+    await restaurar(db, v3, '1')
+    const arquivo = JSON.stringify(await gerarBackup(db, '1'))
+    await apagarTudo(db)
+    await restaurar(db, lerBackup(arquivo), '1')
+    const volta = (await gerarBackup(db, '1')).dados
+    for (const t of TABELAS) if (t !== 'ajustes') expect(volta[t], t).toEqual([...v3.dados[t]].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1)))
+    expect(volta.ajustes).toContainEqual({ chave: 'habitoBiblia', valor: 'h2' })
+  })
+  it('recusa dados quebrados das partes novas', () => {
+    const v3 = readFileSync(new URL('../exemplos/exemplo-v3.json', import.meta.url), 'utf8')
+    const com = (a: string, b: string) => {
+      expect(v3).toContain(a)
+      return () => lerBackup(v3.replace(a, b))
+    }
+    expect(com('"ateCap":2,"ateVer":23', '"ateCap":2,"ateVer":24')).toThrow(/não existe/)
+    expect(com('"subtemaId":"s1"', '"subtemaId":"x"')).toThrow(/sem matéria/)
+    expect(com('data:image/jpeg', 'https://exemplo')).toThrow(/inválido/)
+    expect(com('"hora":"18:30"', '"hora":"25:30"')).toThrow(/inválido/)
   })
   it('avisa depois de 7 dias', () => {
     const DIA = 86_400_000
@@ -178,24 +205,38 @@ describe('backup', () => {
   })
 })
 
+const V1 = {
+  categorias: 'id, ordem',
+  habitos: 'id, ordem, categoriaId',
+  regrasHabito: 'id, habitoId, &[habitoId+validaDe]',
+  registros: 'id, habitoId, dia, [habitoId+dia]',
+  cronometroAtivo: 'id',
+  ajustes: 'chave',
+  copiasSeguranca: 'id, criadaEm',
+}
+const VAZIAS = Object.fromEntries(TABELAS.map((t) => [t, []]))
+
 describe('migração', () => {
+  it('quem já usa a versão 2 mantém tudo ao abrir a versão nova', async () => {
+    await db.delete()
+    const v2 = JSON.parse(readFileSync(new URL('../exemplos/exemplo-v2.json', import.meta.url), 'utf8'))
+    const antigo = new Dexie(db.name)
+    antigo.version(1).stores(V1)
+    antigo.version(2).stores({ metas: 'id, ordem', passosMeta: 'id, metaId, ordem', depositos: 'id, metaId' })
+    for (const [tabela, linhas] of Object.entries(v2.dados)) await antigo.table(tabela).bulkAdd(linhas as never[])
+    antigo.close()
+    db = new Banco(db.name)
+    expect((await gerarBackup(db, '3')).dados).toEqual({ ...VAZIAS, ...v2.dados })
+  })
   it('quem já usa a versão 1 mantém tudo ao abrir a versão nova', async () => {
     await db.delete()
     const v1 = JSON.parse(readFileSync(new URL('../exemplos/exemplo-v1.json', import.meta.url), 'utf8'))
     const antigo = new Dexie(db.name)
-    antigo.version(1).stores({
-      categorias: 'id, ordem',
-      habitos: 'id, ordem, categoriaId',
-      regrasHabito: 'id, habitoId, &[habitoId+validaDe]',
-      registros: 'id, habitoId, dia, [habitoId+dia]',
-      cronometroAtivo: 'id',
-      ajustes: 'chave',
-      copiasSeguranca: 'id, criadaEm',
-    })
+    antigo.version(1).stores(V1)
     for (const [tabela, linhas] of Object.entries(v1.dados)) await antigo.table(tabela).bulkAdd(linhas as never[])
     antigo.close()
     db = new Banco(db.name)
-    expect((await gerarBackup(db, '2')).dados).toEqual({ ...v1.dados, metas: [], passosMeta: [], depositos: [] })
+    expect((await gerarBackup(db, '2')).dados).toEqual({ ...VAZIAS, ...v1.dados })
   })
 })
 
@@ -258,5 +299,59 @@ describe('lembrete .ics', () => {
     const linhas = dobrar(`SUMMARY:${'🌷ã'.repeat(40)}`).split('\r\n')
     for (const l of linhas) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75)
     expect(linhas.map((l, i) => (i ? l.slice(1) : l)).join('')).toBe(`SUMMARY:${'🌷ã'.repeat(40)}`)
+  })
+})
+
+describe('Bíblia e hábito', () => {
+  const trecho = { livro: '08', deCap: 1, deVer: 1, ateCap: 1, ateVer: 22 }
+  it('leitura marca o hábito do dia e apagar desfaz os dois', async () => {
+    const habitoId = await salvarHabito(db, null, HABITO, REGRA)
+    await registrarLeitura(db, [trecho, { ...trecho, deCap: 3, ateCap: 3, ateVer: 18 }], '2026-12-29', { habitoId, valor: 2 })
+    expect((await db.registros.toArray())[0]).toMatchObject({ habitoId, dia: '2026-12-29', valor: 2, origem: 'biblia' })
+    const [a, b] = await db.leiturasBiblia.toArray()
+    await apagarLeitura(db, a!.id)
+    expect(await db.registros.count()).toBe(1)
+    await apagarLeitura(db, b!.id)
+    expect(await db.registros.count()).toBe(0)
+  })
+  it('leitura antiga ou sem hábito não cria registro', async () => {
+    const habitoId = await salvarHabito(db, null, HABITO, REGRA)
+    await registrarLeitura(db, [trecho], null, { habitoId, valor: 1 })
+    await registrarLeitura(db, [trecho], '2026-12-29', null)
+    expect(await db.registros.count()).toBe(0)
+    expect(await db.leiturasBiblia.count()).toBe(2)
+  })
+})
+
+describe('foco e estudos', () => {
+  const T = new Date(2026, 11, 29, 10).getTime()
+  it('sessão guarda só o foco, e excluir subtema mantém a sessão', async () => {
+    const m = await salvarMateria(db, null, { nome: 'M', emoji: '📚', cor: 'azul', metaSemanal: null })
+    await criarSubtema(db, m, 'S')
+    const s = (await db.subtemas.toArray())[0]!
+    await iniciarFoco(db, m, s.id, { foco: 1500, pausa: 300 }, T)
+    await concluirFoco(db, T + 40 * 60_000)
+    expect((await db.sessoesFoco.toArray())[0]).toMatchObject({ dia: '2026-12-29', segundos: 35 * 60, subtemaId: s.id })
+    await excluirSubtema(db, s.id)
+    expect((await db.sessoesFoco.toArray())[0]!.subtemaId).toBeNull()
+    await excluirMateria(db, m)
+    expect(await db.sessoesFoco.count()).toBe(0)
+  })
+  it('estudo só conclui depois da apresentação', async () => {
+    const tema = { id: 't', categoria: 'design' as const, titulo: 'T', detalhe: '', oculto: false }
+    await iniciarEstudo(db, tema, T)
+    await irParaApresentacao(db, T + 600_000)
+    await terminarEstudo(db, 'nota', true, T + 655_000)
+    await iniciarEstudo(db, tema, T)
+    await terminarEstudo(db, '', true, T + 60_000)
+    const [a, b] = (await db.sessoesEstudo.toArray()).sort((x, y) => y.criadoEm - x.criadoEm)
+    expect(a).toMatchObject({ pesquisa: 600, apresentacao: 55, concluida: true, nota: 'nota' })
+    expect(b).toMatchObject({ pesquisa: 60, apresentacao: 0, concluida: false })
+    expect(await db.estudoAtivo.count()).toBe(0)
+  })
+  it('primeiro dado vem de qualquer parte', async () => {
+    expect(await primeiroDado(db)).toBeNull()
+    await db.ciclos.add({ id: 'c', inicio: '2026-12-01', fim: null, criadoEm: 5 })
+    expect(await primeiroDado(db)).toBe(5)
   })
 })

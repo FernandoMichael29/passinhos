@@ -129,7 +129,7 @@ test('backup: exportar, apagar tudo e restaurar pela tela', async ({ page }) => 
   const arquivo = await (await espera).path()
   await expect(page.getByText('Último backup')).toBeVisible()
   const dados = JSON.parse(readFileSync(arquivo, 'utf8'))
-  expect(dados).toMatchObject({ formato: 'passinhos-backup', versaoSchema: 2 })
+  expect(dados).toMatchObject({ formato: 'passinhos-backup', versaoSchema: 3 })
 
   await page.goto('./#/mais/ajustes')
   await page.getByRole('button', { name: 'Apagar tudo' }).click()
@@ -146,7 +146,7 @@ test('backup: exportar, apagar tudo e restaurar pela tela', async ({ page }) => 
   await campo.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"pz-drawings"}') })
   await expect(page.getByRole('alert')).toContainText('não é um backup')
   await campo.setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(arquivo) })
-  await expect(page.getByRole('dialog')).toContainText('1 hábito, 1 registro, 1 categoria e 0 metas')
+  await expect(page.getByRole('dialog')).toContainText('1 hábito, 1 registro e 1 categoria')
   await foto(page, '4-restaurar')
   await page.getByRole('button', { name: 'Substituir' }).click()
   await expect(page.getByText('Tudo restaurado.')).toBeVisible()
@@ -266,7 +266,7 @@ test('nada estoura a largura e os toques têm 44 px', async ({ page }) => {
   await page.getByRole('button', { name: 'Registrar Bíblia' }).click()
   await page.getByRole('button', { name: /Registrar Um nome/ }).click()
   await foto(page, '5-hoje')
-  for (const tela of ['hoje', 'mais', 'mais/metas', 'mais/backup', 'mais/ajustes', 'biblia']) {
+  for (const tela of ['hoje', 'mais', 'mais/metas', 'mais/backup', 'mais/ajustes', 'mais/estatisticas', 'mais/dias', 'mais/ciclo', 'biblia', 'estudos', 'foco']) {
     await page.goto(`./#/${tela}`)
     await expect(page.locator('h1')).toBeVisible()
     if (tela.startsWith('mais')) await foto(page, `6-${tela.replace('/', '-')}`)

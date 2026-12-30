@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { instalado, useAgora, useDados, useHoje } from '../../app/ganchos'
 import { backupAtrasado } from '../../backup/backup'
-import { concluirCronometro } from '../../banco/acoes'
+import { concluirCronometro, primeiroDado } from '../../banco/acoes'
 import { banco } from '../../banco/banco'
 import { diaDoMes, diaPorExtenso, SEMANA_CURTA, semanaDe, somarDias, type Dia } from '../../dominio/datas'
 import { agendadoEm, conclusaoDoDia, regraEm, totaisPorDia, type Totais } from '../../dominio/habitos'
 import { relogio } from '../../dominio/formato'
 import { estaRodando, segundosDecorridos } from '../../dominio/tempo'
 import type { CronometroAtivo, Habito, PeriodoDoDia, RegraHabito } from '../../dominio/tipos'
+import { Anel } from '../../ui/Graficos'
 import { Icone } from '../../ui/Icone'
+import { AvisoResumo } from '../estatisticas/AvisoResumo'
 import { CartaoHabito } from './CartaoHabito'
 import { DetalheHabito } from './DetalheHabito'
 import { FormHabito } from './FormHabito'
@@ -26,19 +28,6 @@ const PERIODOS: { valor: PeriodoDoDia; nome: string }[] = [
   { valor: 'noite', nome: 'Noite' },
   { valor: 'qualquer', nome: 'A qualquer hora' },
 ]
-
-function Anel({ fracao }: { fracao: number | null }) {
-  const volta = 2 * Math.PI * 17
-  const f = fracao ?? 0
-  return (
-    <svg className={f >= 1 ? 'anel cheio' : 'anel'} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" className="anel-fundo" />
-      {f > 0 && (
-        <circle cx="20" cy="20" r="17" className="anel-valor" strokeDasharray={`${volta * f} ${volta}`} transform="rotate(-90 20 20)" />
-      )}
-    </svg>
-  )
-}
 
 function BarraSemanal({ dia, hoje, itens, aoEscolher }: { dia: Dia; hoje: Dia; itens: Item[]; aoEscolher: (d: Dia) => void }) {
   const dias = semanaDe(dia)
@@ -87,9 +76,11 @@ function BarraSemanal({ dia, hoje, itens, aoEscolher }: { dia: Dia; hoje: Dia; i
   )
 }
 
-function Avisos({ habitos }: { habitos: Habito[] }) {
-  const ultimo = useLiveQuery(async () => ((await banco.ajustes.get('ultimoBackup'))?.valor as number | null | undefined) ?? null)
-  const primeiro = habitos.length ? Math.min(...habitos.map((h) => h.criadoEm)) : null
+function Avisos() {
+  const dados = useLiveQuery(async () => ({
+    ultimo: ((await banco.ajustes.get('ultimoBackup'))?.valor as number | null | undefined) ?? null,
+    primeiro: await primeiroDado(banco),
+  }))
   return (
     <>
       {!instalado() && (
@@ -101,12 +92,12 @@ function Avisos({ habitos }: { habitos: Habito[] }) {
           </p>
         </div>
       )}
-      {ultimo !== undefined && backupAtrasado(ultimo, primeiro) && (
+      {dados && backupAtrasado(dados.ultimo, dados.primeiro) && (
         <a className="aviso aviso-link" href="#/mais/backup">
           <span>
             <strong>Hora do backup</strong>
             <br />
-            {ultimo === null ? 'Você ainda não guardou nenhum.' : 'O último tem mais de 7 dias.'}
+            {dados.ultimo === null ? 'Você ainda não guardou nenhum.' : 'O último tem mais de 7 dias.'}
           </span>
           <Icone nome="adiante" />
         </a>
@@ -196,7 +187,8 @@ export function Hoje() {
       </header>
 
       <BarraSemanal dia={dia} hoje={hoje} itens={itens} aoEscolher={(d) => setDia(d === hoje ? null : d)} />
-      <Avisos habitos={dados.habitos} />
+      <Avisos />
+      <AvisoResumo hoje={hoje} />
       {solto && <CronometroSolto cronometro={solto} habito={dados.habitos.find((h) => h.id === solto.habitoId)} />}
 
       {usadas.length > 0 && (

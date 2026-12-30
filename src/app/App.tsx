@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
+import { primeiroDado } from '../banco/acoes'
 import { banco } from '../banco/banco'
+import { Biblia } from '../modulos/biblia/Biblia'
+import { Ciclo } from '../modulos/ciclo/Ciclo'
+import { Contador } from '../modulos/contador/Contador'
+import { Estatisticas } from '../modulos/estatisticas/Estatisticas'
+import { Estudos } from '../modulos/estudos/Estudos'
+import { Foco } from '../modulos/foco/Foco'
 import { Hoje } from '../modulos/hoje/Hoje'
 import { Ajustes } from '../modulos/mais/Ajustes'
 import { Backup } from '../modulos/mais/Backup'
@@ -17,29 +24,17 @@ const ABAS: { rota: string; nome: string; icone: NomeIcone }[] = [
   { rota: 'mais', nome: 'Mais', icone: 'mais' },
 ]
 
-const EM_BREVE: Record<string, { nome: string; texto: string }> = {
-  biblia: { nome: 'Bíblia', texto: 'Aqui você vai acompanhar a leitura dos 66 livros.' },
-  estudos: { nome: 'Estudos', texto: 'Aqui vai ficar a roleta de temas de estudo.' },
-  foco: { nome: 'Foco', texto: 'Aqui você vai cronometrar suas sessões por matéria.' },
-}
-
 function Tela({ rota }: { rota: string }) {
+  if (rota === 'biblia') return <Biblia />
+  if (rota === 'estudos') return <Estudos />
+  if (rota === 'foco') return <Foco />
   if (rota === 'mais') return <Mais />
+  if (rota === 'mais/estatisticas') return <Estatisticas />
+  if (rota === 'mais/dias') return <Contador />
+  if (rota === 'mais/ciclo') return <Ciclo />
   if (rota === 'mais/metas') return <Metas />
   if (rota === 'mais/backup') return <Backup />
   if (rota === 'mais/ajustes') return <Ajustes />
-  const breve = EM_BREVE[rota]
-  if (breve) {
-    return (
-      <>
-        <h1 className="titulo">{breve.nome}</h1>
-        <div className="vazio">
-          <p className="vazio-titulo">Em breve</p>
-          <p>{breve.texto}</p>
-        </div>
-      </>
-    )
-  }
   return <Hoje />
 }
 
@@ -70,8 +65,8 @@ export function App() {
 
   useEffect(() => {
     // Pede só depois que existe algo a proteger.
-    void Promise.all([banco.habitos.count(), banco.metas.count()]).then(([h, m]) => {
-      if (h + m > 0) void navigator.storage?.persist?.()
+    void primeiroDado(banco).then((d) => {
+      if (d !== null) void navigator.storage?.persist?.()
     })
   }, [rota])
 

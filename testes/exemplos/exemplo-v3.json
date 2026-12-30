@@ -1,0 +1,74 @@
+{
+  "formato": "passinhos-backup",
+  "versaoSchema": 3,
+  "versaoApp": "1.0.0",
+  "exportadoEm": "2026-12-29T12:00:00.000Z",
+  "dados": {
+    "categorias": [
+      {"id":"c1","nome":"Exemplo","ordem":1}
+    ],
+    "habitos": [
+      {"id":"h1","nome":"Hábito de quantidade","descricao":"","emoji":"💧","cor":"azul","categoriaId":"c1","tipo":"quantidade","unidade":"ml","atalhos":[{"rotulo":"Copo","valor":200}],"periodoDoDia":"qualquer","lembrete":{"hora":"08:00","uid":"u1","sequencia":0},"memoAoConcluir":true,"inicio":"2026-12-01","fim":null,"ordem":1,"arquivadoEm":null,"criadoEm":1796000000000},
+      {"id":"h2","nome":"Hábito de tempo","descricao":"Fictício","emoji":"📚","cor":"lilas","categoriaId":null,"tipo":"tempo","unidade":"min","atalhos":[],"periodoDoDia":"noite","lembrete":null,"memoAoConcluir":false,"inicio":"2026-12-01","fim":"2027-12-31","ordem":2,"arquivadoEm":1796500000000,"criadoEm":1796000000000}
+    ],
+    "regrasHabito": [
+      {"id":"r1","habitoId":"h1","validaDe":"2026-12-01","frequencia":{"tipo":"todos"},"periodoMeta":"dia","meta":2000},
+      {"id":"r2","habitoId":"h2","validaDe":"2026-12-01","frequencia":{"tipo":"vezesSemana","vezes":3},"periodoMeta":"dia","meta":1800}
+    ],
+    "registros": [
+      {"id":"g1","habitoId":"h1","dia":"2026-12-02","valor":200,"origem":"atalho","trechos":[],"memo":"","criadoEm":1796100000000,"atualizadoEm":1796100000000},
+      {"id":"g2","habitoId":"h2","dia":"2026-12-02","valor":600,"origem":"cronometro","trechos":[{"inicio":1796100000000,"fim":1796100600000}],"memo":"Exemplo","criadoEm":1796100600000,"atualizadoEm":1796100600000},
+      {"id":"g3","habitoId":"h2","dia":"2026-12-03","valor":600,"origem":"biblia","trechos":[],"memo":"","criadoEm":1796100000000,"atualizadoEm":1796100000000}
+    ],
+    "cronometroAtivo": [],
+    "ajustes": [
+      {"chave":"ultimoBackup","valor":null},
+      {"chave":"habitoBiblia","valor":"h2"}
+    ],
+    "metas": [
+      {"id":"m1","ano":2027,"nome":"Meta com passos","descricao":"","emoji":"🎯","cor":"lilas","tipo":"plano","alvoCentavos":null,"prazo":"2027-06-30","concluidaEm":null,"ordem":1,"criadoEm":1796000000000},
+      {"id":"m2","ano":2027,"nome":"Cofrinho","descricao":"Fictício","emoji":"💰","cor":"menta","tipo":"financeira","alvoCentavos":100000,"prazo":null,"concluidaEm":null,"ordem":2,"criadoEm":1796000000000}
+    ],
+    "passosMeta": [
+      {"id":"p1","metaId":"m1","texto":"Primeiro passo","feitoEm":1796000000000,"ordem":1}
+    ],
+    "depositos": [
+      {"id":"d1","metaId":"m2","dia":"2026-12-29","centavos":5050,"nota":"","criadoEm":1796000000000}
+    ],
+    "leiturasBiblia": [
+      {"id":"l1","livro":"08","deCap":1,"deVer":1,"ateCap":2,"ateVer":23,"dia":"2026-12-03","registroId":"g3","criadoEm":1796100000000},
+      {"id":"l2","livro":"43","deCap":3,"deVer":16,"ateCap":3,"ateVer":18,"dia":null,"registroId":null,"criadoEm":1796100000000}
+    ],
+    "estadoLivros": [
+      {"id":"19","estado":"foco"}
+    ],
+    "temas": [
+      {"id":"design-001","categoria":"design","titulo":"Tema editado","detalhe":"","oculto":false},
+      {"id":"t1","categoria":"ingles","titulo":"Tema próprio","detalhe":"Exemplo","oculto":true}
+    ],
+    "sessoesEstudo": [
+      {"id":"e1","temaId":"design-001","categoria":"design","titulo":"Tema editado","dia":"2026-12-28","pesquisa":600,"apresentacao":60,"concluida":true,"nota":"Exemplo","criadoEm":1796100000000}
+    ],
+    "estudoAtivo": [
+      {"id":"ativo","temaId":"t1","categoria":"ingles","titulo":"Tema próprio","dia":"2026-12-29","fase":"pesquisa","pesquisa":0,"trechos":[{"inicio":1796100000000,"fim":null}]}
+    ],
+    "materias": [
+      {"id":"a1","nome":"Matéria","emoji":"📚","cor":"azul","metaSemanal":7200,"ordem":1,"arquivadaEm":null}
+    ],
+    "subtemas": [
+      {"id":"s1","materiaId":"a1","nome":"Subtema","ordem":1}
+    ],
+    "sessoesFoco": [
+      {"id":"f1","materiaId":"a1","subtemaId":"s1","dia":"2026-12-28","segundos":1500,"trechos":[{"inicio":1796100000000,"fim":1796101500000}],"nota":"","criadoEm":1796100000000}
+    ],
+    "focoAtivo": [
+      {"id":"ativo","materiaId":"a1","subtemaId":null,"dia":"2026-12-29","trechos":[{"inicio":1796100000000,"fim":null}],"pomodoro":{"foco":1500,"pausa":300}}
+    ],
+    "eventos": [
+      {"id":"v1","nome":"Evento","dia":"2027-05-10","hora":"18:30","categoria":"Exemplo","emoji":"🎉","cor":"pessego","foto":"data:image/jpeg;base64,/9j/4AAQ","repeticao":"anual","modo":"completo","seguirContando":true,"arquivadoEm":null,"criadoEm":1796100000000}
+    ],
+    "ciclos": [
+      {"id":"c1","inicio":"2026-12-01","fim":"2026-12-05","criadoEm":1796100000000}
+    ]
+  }
+}

@@ -8,9 +8,6 @@ import { Confirmar } from '../../ui/Folha'
 import { Voltar } from './Mais'
 
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' })
-const conta = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
-const contagem = (r: ReturnType<typeof resumir>) =>
-  `${conta(r.habitos, 'hábito', 'hábitos')}, ${conta(r.registros, 'registro', 'registros')}, ${conta(r.categorias, 'categoria', 'categorias')} e ${conta(r.metas, 'meta', 'metas')}`
 
 export function Backup() {
   const campo = useRef<HTMLInputElement>(null)
@@ -112,10 +109,10 @@ export function Backup() {
           texto={
             <>
               <p>
-                <strong>Entra:</strong> {contagem(resumir(pendente.backup))}, de {dataHora.format(Date.parse(pendente.backup.exportadoEm))}.
+                <strong>Entra:</strong> {resumir(pendente.backup)}, de {dataHora.format(Date.parse(pendente.backup.exportadoEm))}.
               </p>
               <p>
-                <strong>Sai:</strong> {contagem(resumir(pendente.atual))}.
+                <strong>Sai:</strong> {resumir(pendente.atual)}.
               </p>
               {temDados(pendente.atual) && <p>Uma cópia do que sai fica guardada nesta tela.</p>}
             </>
