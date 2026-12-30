@@ -168,7 +168,7 @@ function Lembrete({ item, hoje }: { item: Item; hoje: Dia }) {
       setAviso('Este hábito não tem mais datas futuras.')
       return null
     }
-    return new File([texto], 'lembrete-passinhos.ics', { type: 'text/calendar' })
+    return new File([texto], 'lembrete-pinheiro.ics', { type: 'text/calendar' })
   }
 
   return (
@@ -202,6 +202,16 @@ function Lembrete({ item, hoje }: { item: Item; hoje: Dia }) {
           Não abriu? Baixar arquivo
         </button>
       </div>
+      <details className="ajuda">
+        <summary>O alerta não tocou?</summary>
+        <ol>
+          <li>No Calendário, abra o evento e veja se “Alerta” está em “Na hora do evento”. Se estiver em “Nenhum”, escolha essa opção.</li>
+          <li>Em Ajustes, Notificações, Calendário, permita as notificações e ligue os sons.</li>
+          <li>Desligue o modo silencioso e veja se algum Foco, como Não Perturbe, está ativo.</li>
+          <li>Se o evento estiver em uma agenda do Gmail, mude para uma agenda do iCloud.</li>
+        </ol>
+        <p>O Calendário dá um toque curto. Para algo que toque até você desligar, crie também um alarme no app Relógio.</p>
+      </details>
       {aviso && (
         <p className="erro" role="alert">
           {aviso}

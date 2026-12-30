@@ -2,6 +2,7 @@ import { novoId, type Banco } from '../banco/banco'
 import { diaValido } from '../dominio/datas'
 import { CORES } from '../dominio/tipos'
 
+/** Nome antigo do app. Não mudar: os backups já exportados usam este valor. */
 export const FORMATO = 'passinhos-backup'
 export const VERSAO_SCHEMA = 2
 export const DIAS_PARA_AVISO = 7
@@ -138,11 +139,11 @@ export function lerBackup(conteudo: string): Backup {
   } catch {
     throw new ErroBackup('Este arquivo não é um JSON válido. Ele pode estar incompleto.')
   }
-  exigir(typeof bruto === 'object' && bruto !== null, 'Este arquivo não é um backup do Passinhos.')
+  exigir(typeof bruto === 'object' && bruto !== null, 'Este arquivo não é um backup do Pinheiro.')
   const b = bruto as Backup
-  exigir(b.formato === FORMATO, 'Este arquivo não é um backup do Passinhos.')
+  exigir(b.formato === FORMATO, 'Este arquivo não é um backup do Pinheiro.')
   exigir(Number.isInteger(b.versaoSchema) && b.versaoSchema >= 1, 'O backup não informa uma versão válida.')
-  exigir(b.versaoSchema <= VERSAO_SCHEMA, 'Este backup foi feito em uma versão mais nova do app. Atualize o Passinhos e tente de novo.')
+  exigir(b.versaoSchema <= VERSAO_SCHEMA, 'Este backup foi feito em uma versão mais nova do app. Atualize o Pinheiro e tente de novo.')
   exigir(typeof b.exportadoEm === 'string' && !Number.isNaN(Date.parse(b.exportadoEm)), 'O backup não informa uma data válida.')
   exigir(typeof b.dados === 'object' && b.dados !== null, 'O backup está sem os dados.')
 
@@ -227,4 +228,4 @@ export function backupAtrasado(ultimoBackup: number | null, primeiroItem: number
   return base !== null && agora - base > DIAS_PARA_AVISO * 86_400_000
 }
 
-export const nomeDoArquivo = (diaHoje: string): string => `passinhos-backup-${diaHoje}.json`
+export const nomeDoArquivo = (diaHoje: string): string => `pinheiro-backup-${diaHoje}.json`

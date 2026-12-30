@@ -133,6 +133,8 @@ function CronometroSolto({ cronometro, habito }: { cronometro: CronometroAtivo; 
   )
 }
 
+const LOGO = `${import.meta.env.BASE_URL}icone.svg`
+
 export function Hoje() {
   const hoje = useHoje()
   const dados = useDados()
@@ -181,6 +183,7 @@ export function Hoje() {
   return (
     <>
       <header className="topo">
+        <img className="logo" src={LOGO} alt="" width={40} height={40} />
         <h1 className="titulo">{dia === hoje ? 'Hoje' : 'Outro dia'}</h1>
         {dia !== hoje && (
           <button type="button" className="botao claro pequeno" onClick={() => setDia(null)}>
@@ -211,7 +214,8 @@ export function Hoje() {
 
       {itens.length === 0 ? (
         <div className="vazio">
-          <p className="vazio-titulo">Um passinho por dia</p>
+          <img className="logo" src={LOGO} alt="" width={96} height={96} />
+          <p className="vazio-titulo">Um dia de cada vez</p>
           <p>Crie seu primeiro hábito com a unidade, a meta e os dias que combinam com você.</p>
           <button type="button" className="botao" onClick={() => setForm({ id: null })}>
             Criar hábito

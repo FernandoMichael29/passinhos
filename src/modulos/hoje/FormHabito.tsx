@@ -51,7 +51,7 @@ export function FormHabito({
   const [nome, setNome] = useState(h?.nome ?? '')
   const [descricao, setDescricao] = useState(h?.descricao ?? '')
   const [emoji, setEmoji] = useState(h?.emoji ?? '🌷')
-  const [cor, setCor] = useState<Cor>(h?.cor ?? 'rosa')
+  const [cor, setCor] = useState<Cor>(h?.cor ?? 'menta')
   const [categoriaId, setCategoriaId] = useState(h?.categoriaId ?? '')
   const [novaCategoria, setNovaCategoria] = useState('')
   const [tipo, setTipo] = useState<TipoHabito>(h?.tipo ?? 'quantidade')

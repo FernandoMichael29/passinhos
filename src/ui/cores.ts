@@ -1,18 +1,18 @@
 import type { CSSProperties } from 'react'
 import type { Cor } from '../dominio/tipos'
 
-export const TEXTO = '#4A3B52'
+export const TEXTO = '#2F3B2D'
 
 /** `fundo` = cartão em andamento; `forte` = progresso e cartão concluído. Contraste coberto por teste. */
 export const PALETA: Record<Cor, { nome: string; fundo: string; forte: string }> = {
-  rosa: { nome: 'Rosa', fundo: '#FDE6EF', forte: '#F5AECB' },
-  lilas: { nome: 'Lilás', fundo: '#EFE7FC', forte: '#C9B3F2' },
-  azul: { nome: 'Azul', fundo: '#E3F1FD', forte: '#A3D0F5' },
-  menta: { nome: 'Menta', fundo: '#E0F6EE', forte: '#97DDC3' },
-  pessego: { nome: 'Pêssego', fundo: '#FEECDD', forte: '#FBC79A' },
-  amarelo: { nome: 'Amarelo', fundo: '#FEF6D8', forte: '#F5DC82' },
-  coral: { nome: 'Coral', fundo: '#FDE5E3', forte: '#F8AFA8' },
-  lavanda: { nome: 'Lavanda', fundo: '#E8EAFC', forte: '#B3BBF3' },
+  rosa: { nome: 'Rosa', fundo: '#F3E1DC', forte: '#DDB1A6' },
+  lilas: { nome: 'Lilás', fundo: '#E9E3EC', forte: '#C3B4CC' },
+  azul: { nome: 'Azul', fundo: '#DFE9EA', forte: '#A6BFC5' },
+  menta: { nome: 'Verde', fundo: '#DCE2C9', forte: '#9DB394' },
+  pessego: { nome: 'Pêssego', fundo: '#F6E6D6', forte: '#E6BE98' },
+  amarelo: { nome: 'Amarelo', fundo: '#F4ECCF', forte: '#DFCB8C' },
+  coral: { nome: 'Coral', fundo: '#F4DDD3', forte: '#DDA58F' },
+  lavanda: { nome: 'Lavanda', fundo: '#E3E6EE', forte: '#AFB8CF' },
 }
 
 export const varsDaCor = (cor: Cor): CSSProperties =>

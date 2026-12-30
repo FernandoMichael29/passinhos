@@ -28,6 +28,7 @@ export class Banco extends Dexie {
   passosMeta!: EntityTable<PassoMeta, 'id'>
   depositos!: EntityTable<Deposito, 'id'>
 
+  /** Nome antigo do app. Não mudar: trocar criaria um banco vazio. */
   constructor(nome = 'passinhos') {
     super(nome)
     this.version(1).stores({

@@ -1,4 +1,6 @@
-# Passinhos
+# Pinheiro
+
+O app se chamava Passinhos. O endereço, o banco de dados e o formato do backup mantêm o nome antigo para não perder dados.
 
 App pessoal de hábitos e organização para iPhone, em português. Funciona offline e guarda os dados só no aparelho: sem login, servidor ou rastreamento.
 

@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
 
 test('começa vazio, mostra parcial e destaca 100%', async ({ page }) => {
   await page.goto('./')
-  await expect(page.getByText('Um passinho por dia')).toBeVisible()
+  await expect(page.getByText('Um dia de cada vez')).toBeVisible()
   await foto(page, '1-vazio')
   await criar(page, { nome: 'Água', meta: '1.000', atalho: ['Garrafa', '500'], cor: 'Azul' })
   const agua = cartao(page, 'Água')
@@ -139,7 +139,7 @@ test('backup: exportar, apagar tudo e restaurar pela tela', async ({ page }) => 
   await confirmacao.getByLabel('Confirmação').fill('apagar')
   await confirmacao.getByRole('button', { name: 'Apagar tudo' }).click()
   await page.goto('./#/hoje')
-  await expect(page.getByText('Um passinho por dia')).toBeVisible()
+  await expect(page.getByText('Um dia de cada vez')).toBeVisible()
 
   await page.goto('./#/mais/backup')
   const campo = page.locator('input[type=file]')
@@ -178,6 +178,10 @@ test('lembrete gera arquivo de calendário', async ({ page }) => {
   const ics = readFileSync(await (await espera).path(), 'utf8')
   expect(ics).toContain('T213000')
   expect(ics).toContain('RRULE:FREQ=DAILY')
+  await page.getByText('O alerta não tocou?').click()
+  await expect(page.getByText('Na hora do evento')).toBeVisible()
+  await page.getByText('app Relógio').scrollIntoViewIfNeeded()
+  await foto(page, '9-lembrete')
 })
 
 test('atualizar o app mantém os dados', async ({ page }) => {
@@ -256,7 +260,7 @@ test('metas: plano de ação, cofrinho, filtro e uso offline', async ({ page, co
 
 test('nada estoura a largura e os toques têm 44 px', async ({ page }) => {
   await page.goto('./')
-  await criar(page, { nome: 'Um nome de hábito bem comprido para testar a quebra', meta: '3000', atalho: ['Copo', '200'], cor: 'Menta', categoria: 'Saúde' })
+  await criar(page, { nome: 'Um nome de hábito bem comprido para testar a quebra', meta: '3000', atalho: ['Copo', '200'], cor: 'Verde', categoria: 'Saúde' })
   await criar(page, { nome: 'Bíblia', meta: '1', cor: 'Rosa', categoria: 'Fé' })
   await criar(page, { nome: 'Estudar', meta: '30', tempo: true, cor: 'Pêssego' })
   await page.getByRole('button', { name: 'Registrar Bíblia' }).click()

@@ -13,7 +13,7 @@ export function FormMeta({ meta, ano, aoFechar }: { meta: Meta | undefined; ano:
   const [nome, setNome] = useState(meta?.nome ?? '')
   const [descricao, setDescricao] = useState(meta?.descricao ?? '')
   const [emoji, setEmoji] = useState(meta?.emoji ?? '🎯')
-  const [cor, setCor] = useState<Cor>(meta?.cor ?? 'lilas')
+  const [cor, setCor] = useState<Cor>(meta?.cor ?? 'menta')
   const [tipo, setTipo] = useState<Meta['tipo']>(meta?.tipo ?? 'plano')
   const [alvo, setAlvo] = useState(meta?.alvoCentavos ? (meta.alvoCentavos / 100).toFixed(2).replace('.', ',') : '')
   const [comPrazo, setComPrazo] = useState(!!meta?.prazo)
