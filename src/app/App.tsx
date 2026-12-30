@@ -1,5 +1,4 @@
-import { useEffect } from 'react'
-import { useRegisterSW } from 'virtual:pwa-register/react'
+import { useEffect, useState } from 'react'
 import { banco } from '../banco/banco'
 import { Hoje } from '../modulos/hoje/Hoje'
 import { Ajustes } from '../modulos/mais/Ajustes'
@@ -7,6 +6,7 @@ import { Backup } from '../modulos/mais/Backup'
 import { Mais } from '../modulos/mais/Mais'
 import { Metas } from '../modulos/metas/Metas'
 import { Icone, type NomeIcone } from '../ui/Icone'
+import { atualizarApp, useHaVersaoNova } from './atualizacao'
 import { useRota } from './ganchos'
 
 const ABAS: { rota: string; nome: string; icone: NomeIcone }[] = [
@@ -44,22 +44,20 @@ function Tela({ rota }: { rota: string }) {
 }
 
 function Atualizacao() {
-  const {
-    needRefresh: [ha],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, r) {
-      // No iPhone o app fica aberto por dias; procurar versão nova ao voltar para a frente.
-      if (r) document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && navigator.onLine) r.update().catch(() => {})
-      })
-    },
-  })
-  if (!ha) return null
+  const [indo, setIndo] = useState(false)
+  if (!useHaVersaoNova()) return null
   return (
     <div className="aviso-atualizacao" role="status">
-      <span>Há uma versão nova. Seus dados continuam aqui.</span>
-      <button type="button" className="botao pequeno" onClick={() => void updateServiceWorker(true)}>
+      <span>{indo ? 'Atualizando. Seus dados continuam aqui.' : 'Há uma versão nova. Seus dados continuam aqui.'}</span>
+      <button
+        type="button"
+        className="botao pequeno"
+        disabled={indo}
+        onClick={() => {
+          setIndo(true)
+          void atualizarApp()
+        }}
+      >
         Atualizar
       </button>
     </div>

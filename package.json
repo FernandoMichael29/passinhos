@@ -1,7 +1,7 @@
 {
   "name": "passinhos",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,7 +29,6 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2",
-    "workbox-window": "^7.4.1"
+    "vitest": "^5.1.2"
   }
 }

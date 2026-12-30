@@ -8,8 +8,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
+      // O registro e a atualização ficam em src/app/atualizacao.ts.
+      injectRegister: false,
       includeAssets: ['apple-touch-icon.png', 'icone.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: { clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
         id: '/passinhos/',
         name: 'Pinheiro',

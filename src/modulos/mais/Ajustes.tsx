@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { procurarVersao } from '../../app/atualizacao'
 import { instalado, useDados } from '../../app/ganchos'
 import { apagarTudo } from '../../backup/backup'
 import { excluirCategoria, trocarOrdem } from '../../banco/acoes'
@@ -14,6 +15,7 @@ export function Ajustes() {
   const [excluir, setExcluir] = useState<Categoria | null>(null)
   const [apagar, setApagar] = useState(false)
   const [palavra, setPalavra] = useState('')
+  const [versao, setVersao] = useState('')
 
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setProtegido)
@@ -104,6 +106,25 @@ export function Ajustes() {
           <dt>Armazenamento protegido</dt>
           <dd>{protegido === null ? 'Não informado' : protegido ? 'Sim' : 'Ainda não'}</dd>
         </dl>
+        <button
+          type="button"
+          className="botao claro"
+          onClick={() => {
+            setVersao('Procurando…')
+            void procurarVersao().then((r) =>
+              setVersao(
+                {
+                  nova: 'Há uma versão nova. Toque em Atualizar no aviso que aparece embaixo.',
+                  atual: 'Você já está na versão mais recente.',
+                  erro: 'Não foi possível procurar agora. Confira a internet e tente de novo.',
+                }[r],
+              ),
+            )
+          }}
+        >
+          Procurar atualização
+        </button>
+        {versao && <p role="status">{versao}</p>}
       </section>
       <section className="bloco">
         <h2 className="subtitulo">Apagar tudo</h2>
