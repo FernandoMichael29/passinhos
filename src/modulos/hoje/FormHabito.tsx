@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { criarCategoria, excluirHabito, salvarHabito } from '../../banco/acoes'
 import { banco, novoId } from '../../banco/banco'
 import { diaValido, SEMANA_CURTA, type Dia } from '../../dominio/datas'
 import { lerNumero, UNIDADES, UNIDADES_TEMPO, type UnidadeTempo } from '../../dominio/formato'
 import {
-  CORES,
   type Categoria,
   type Cor,
   type Frequencia,
@@ -12,12 +11,11 @@ import {
   type PeriodoMeta,
   type TipoHabito,
 } from '../../dominio/tipos'
-import { PALETA } from '../../ui/cores'
+import { CampoCor, CampoEmoji, Chave, Escolha } from '../../ui/Campos'
 import { Confirmar, Folha } from '../../ui/Folha'
 import { Icone } from '../../ui/Icone'
 import type { Item } from './Hoje'
 
-const EMOJIS = ['🌷', '💧', '📖', '📚', '🏠', '🍎', '🧘‍♀️', '🏃‍♀️', '😴', '💊', '✍️', '🎧']
 const PROPRIA = '__propria__'
 
 const FREQUENCIAS: { tipo: Frequencia['tipo']; nome: string }[] = [
@@ -28,47 +26,6 @@ const FREQUENCIAS: { tipo: Frequencia['tipo']; nome: string }[] = [
   { tipo: 'vezesMes', nome: 'X dias por mês' },
   { tipo: 'aCada', nome: 'A cada X dias' },
 ]
-
-/** Primeiro símbolo digitado, sem partir emojis compostos. */
-const primeiroSimbolo = (t: string): string =>
-  [...new Intl.Segmenter('pt-BR', { granularity: 'grapheme' }).segment(t.trim())].at(-1)?.segment ?? ''
-
-function Escolha<T extends string>({
-  legenda,
-  opcoes,
-  valor,
-  aoMudar,
-}: {
-  legenda: string
-  opcoes: readonly { valor: T; nome: string }[]
-  valor: T
-  aoMudar: (v: T) => void
-}) {
-  return (
-    <div className="campo" role="group" aria-label={legenda}>
-      <span>{legenda}</span>
-      <div className="fichas">
-        {opcoes.map((o) => (
-          <button key={o.valor} type="button" className="ficha" aria-pressed={o.valor === valor} onClick={() => aoMudar(o.valor)}>
-            {o.nome}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function Chave({ nome, ligada, aoMudar, ajuda }: { nome: string; ligada: boolean; aoMudar: (v: boolean) => void; ajuda?: ReactNode }) {
-  return (
-    <label className="chave">
-      <span>
-        {nome}
-        {ajuda && <small>{ajuda}</small>}
-      </span>
-      <input type="checkbox" role="switch" checked={ligada} onChange={(e) => aoMudar(e.target.checked)} />
-    </label>
-  )
-}
 
 const paraTexto = (n: number) => String(Math.round(n * 1000) / 1000).replace('.', ',')
 
@@ -208,35 +165,8 @@ export function FormHabito({
             <span>Descrição (opcional)</span>
             <input value={descricao} maxLength={200} autoComplete="off" onChange={(e) => setDescricao(e.target.value)} />
           </label>
-          <div className="campo">
-            <label htmlFor="emoji">Emoji</label>
-            <div className="fichas">
-              <input id="emoji" className="emoji-campo" value={emoji} autoComplete="off" onChange={(e) => setEmoji(primeiroSimbolo(e.target.value))} />
-              {EMOJIS.map((e) => (
-                <button key={e} type="button" className="ficha emoji" aria-label={`Usar ${e}`} aria-pressed={emoji === e} onClick={() => setEmoji(e)}>
-                  {e}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="campo" role="group" aria-label="Cor">
-            <span>Cor</span>
-            <div className="fichas">
-              {CORES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="cor"
-                  aria-label={PALETA[c].nome}
-                  aria-pressed={cor === c}
-                  style={{ background: PALETA[c].forte }}
-                  onClick={() => setCor(c)}
-                >
-                  {cor === c && <Icone nome="feito" />}
-                </button>
-              ))}
-            </div>
-          </div>
+          <CampoEmoji valor={emoji} aoMudar={setEmoji} />
+          <CampoCor valor={cor} aoMudar={setCor} />
           <label className="campo">
             <span>Categoria</span>
             <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>

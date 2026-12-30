@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { diaDaSemana, diaLocal, diaValido, fimDoMes, inicioDaSemana, semanaDe, somarDias } from '../../src/dominio/datas'
 import { formatarTempo, lerNumero, relogio } from '../../src/dominio/formato'
 import { agendadoEm, conclusaoDoDia, progressoEm, regraEm, sequenciaAtual, vezesNoPeriodo } from '../../src/dominio/habitos'
+import { anoPadrao, formatarCentavos, lerCentavos, progressoDaMeta } from '../../src/dominio/metas'
 import { estaRodando, pausar, retomar, segundosDecorridos } from '../../src/dominio/tempo'
 import type { Frequencia, Habito, RegraHabito } from '../../src/dominio/tipos'
 import { PALETA, TEXTO } from '../../src/ui/cores'
@@ -173,6 +174,38 @@ describe('formato', () => {
     expect(formatarTempo(3900)).toBe('1 h 5 min')
     expect(relogio(309)).toBe('05:09')
     expect(relogio(3909)).toBe('1:05:09')
+  })
+})
+
+describe('metas', () => {
+  const plano = { tipo: 'plano' as const, alvoCentavos: null, concluidaEm: null }
+  const cofre = { tipo: 'financeira' as const, alvoCentavos: 100000, concluidaEm: null }
+  const passos = (...feitos: boolean[]) => feitos.map((f) => ({ feitoEm: f ? 1 : null }))
+  it('porcentagem vem dos passos', () => {
+    expect(progressoDaMeta(plano, passos(true, false, false), [])).toMatchObject({ porcento: 33, completa: false })
+    expect(progressoDaMeta(plano, passos(true, true), [])).toMatchObject({ porcento: 100, completa: true })
+  })
+  it('sem passos vale a marcação manual, que perde efeito quando há plano', () => {
+    expect(progressoDaMeta(plano, [], []).porcento).toBe(0)
+    expect(progressoDaMeta({ ...plano, concluidaEm: 1 }, [], []).completa).toBe(true)
+    expect(progressoDaMeta({ ...plano, concluidaEm: 1 }, passos(false), []).completa).toBe(false)
+  })
+  it('cofrinho soma depósitos e retiradas e só chega a 100 no alvo', () => {
+    expect(progressoDaMeta(cofre, passos(true), [{ centavos: 60000 }, { centavos: -10000 }]).porcento).toBe(50)
+    expect(progressoDaMeta(cofre, [], [{ centavos: 99999 }])).toMatchObject({ porcento: 99, completa: false })
+    expect(progressoDaMeta(cofre, [], [{ centavos: 150000 }])).toMatchObject({ porcento: 100, completa: true })
+    expect(progressoDaMeta({ ...cofre, alvoCentavos: 10000 }, [], [{ centavos: 2900 }]).porcento).toBe(29)
+  })
+  it('lê e escreve dinheiro em centavos', () => {
+    expect(lerCentavos('1.234,56')).toBe(123456)
+    expect(lerCentavos('R$ 0,29')).toBe(29)
+    expect(lerCentavos('1.500')).toBe(150000)
+    expect(lerCentavos('dez')).toBeNull()
+    expect(formatarCentavos(123456).replace(/\s/g, ' ')).toBe('R$ 1.234,56')
+  })
+  it('abre em 2027 e depois acompanha o ano', () => {
+    expect(anoPadrao('2026-12-29')).toBe(2027)
+    expect(anoPadrao('2028-01-01')).toBe(2028)
   })
 })
 

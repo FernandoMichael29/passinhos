@@ -129,7 +129,7 @@ test('backup: exportar, apagar tudo e restaurar pela tela', async ({ page }) => 
   const arquivo = await (await espera).path()
   await expect(page.getByText('Último backup')).toBeVisible()
   const dados = JSON.parse(readFileSync(arquivo, 'utf8'))
-  expect(dados).toMatchObject({ formato: 'passinhos-backup', versaoSchema: 1 })
+  expect(dados).toMatchObject({ formato: 'passinhos-backup', versaoSchema: 2 })
 
   await page.goto('./#/mais/ajustes')
   await page.getByRole('button', { name: 'Apagar tudo' }).click()
@@ -146,7 +146,7 @@ test('backup: exportar, apagar tudo e restaurar pela tela', async ({ page }) => 
   await campo.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"pz-drawings"}') })
   await expect(page.getByRole('alert')).toContainText('não é um backup')
   await campo.setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(arquivo) })
-  await expect(page.getByRole('dialog')).toContainText('1 hábito, 1 registro e 1 categoria')
+  await expect(page.getByRole('dialog')).toContainText('1 hábito, 1 registro, 1 categoria e 0 metas')
   await foto(page, '4-restaurar')
   await page.getByRole('button', { name: 'Substituir' }).click()
   await expect(page.getByText('Tudo restaurado.')).toBeVisible()
@@ -198,6 +198,62 @@ test('atualizar o app mantém os dados', async ({ page }) => {
   }
 })
 
+test('metas: plano de ação, cofrinho, filtro e uso offline', async ({ page, context }) => {
+  await page.goto('./')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await context.setOffline(true)
+  await page.goto('./#/mais')
+  await page.getByRole('link', { name: /Metas 20/ }).click()
+  await expect(page.getByText('Nenhuma meta em')).toBeVisible()
+
+  const nova = async (nome: string, alvo?: string) => {
+    await page.getByRole('button', { name: 'Nova meta' }).click()
+    await page.getByLabel('Nome', { exact: true }).fill(nome)
+    if (alvo) {
+      await page.getByRole('button', { name: 'Cofrinho' }).click()
+      await page.getByLabel('Valor alvo (R$)').fill(alvo)
+    }
+    await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  const meta = (nome: string) => page.locator('.meta', { hasText: nome })
+  await nova('Ler mais')
+  await nova('Viagem', '1.000')
+  await nova('Organizar fotos')
+
+  await meta('Ler mais').getByRole('button', { name: /Ler mais/ }).click()
+  for (const p of ['Escolher livros', 'Separar horário']) {
+    await page.getByLabel('Novo passo').fill(p)
+    await page.getByRole('button', { name: 'Adicionar passo' }).click()
+    await expect(page.getByRole('checkbox', { name: p })).toBeVisible()
+  }
+  await page.getByRole('checkbox', { name: 'Escolher livros' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Escolher livros' })).toBeChecked()
+  await expect(meta('Ler mais')).toContainText('50%')
+  await foto(page, '7-metas')
+  await page.getByRole('checkbox', { name: 'Separar horário' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Separar horário' })).toBeChecked()
+  await expect(meta('Ler mais')).toContainText('Concluída')
+
+  await meta('Viagem').getByRole('button', { name: /Viagem/ }).click()
+  await page.getByLabel('Valor (R$)').fill('250,50')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(meta('Viagem')).toContainText('25%')
+  await page.getByLabel('Valor (R$)').fill('300')
+  await page.getByRole('button', { name: 'Retirar' }).click()
+  await expect(page.getByRole('alert')).toContainText('Só há')
+  await foto(page, '8-cofrinho')
+
+  await page.getByRole('button', { name: 'Sem plano de ação', exact: true }).click()
+  await expect(page.locator('.meta')).toHaveCount(2)
+  await page.reload()
+  await expect(meta('Ler mais')).toContainText('Concluída')
+  await expect(page.getByText('1 de 3 concluídas')).toBeVisible()
+  await page.getByRole('button', { name: 'Próximo ano' }).click()
+  await expect(page.locator('.meta')).toHaveCount(0)
+})
+
 test('nada estoura a largura e os toques têm 44 px', async ({ page }) => {
   await page.goto('./')
   await criar(page, { nome: 'Um nome de hábito bem comprido para testar a quebra', meta: '3000', atalho: ['Copo', '200'], cor: 'Menta', categoria: 'Saúde' })
@@ -206,7 +262,7 @@ test('nada estoura a largura e os toques têm 44 px', async ({ page }) => {
   await page.getByRole('button', { name: 'Registrar Bíblia' }).click()
   await page.getByRole('button', { name: /Registrar Um nome/ }).click()
   await foto(page, '5-hoje')
-  for (const tela of ['hoje', 'mais', 'mais/backup', 'mais/ajustes', 'biblia']) {
+  for (const tela of ['hoje', 'mais', 'mais/metas', 'mais/backup', 'mais/ajustes', 'biblia']) {
     await page.goto(`./#/${tela}`)
     await expect(page.locator('h1')).toBeVisible()
     if (tela.startsWith('mais')) await foto(page, `6-${tela.replace('/', '-')}`)

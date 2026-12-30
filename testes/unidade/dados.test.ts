@@ -14,7 +14,9 @@ import {
   salvarHabito,
   type DadosHabito,
 } from '../../src/banco/acoes'
+import { adicionarPasso, apagarMovimento, excluirMeta, movimentar, SaldoInsuficiente, salvarMeta } from '../../src/banco/acoesMetas'
 import { Banco } from '../../src/banco/banco'
+import { somarCentavos } from '../../src/dominio/metas'
 import { dobrar, gerarIcs } from '../../src/calendario/ics'
 import type { Frequencia, Habito, RegraHabito } from '../../src/dominio/tipos'
 
@@ -160,11 +162,12 @@ describe('backup', () => {
     expect(com((b) => (b.dados.regrasHabito = []))).toThrow(/sem meta/)
     expect(com((b) => (b.dados.habitos[0].cor = 'preto'))).toThrow(/inválido/)
   })
-  it('backups antigos guardados como exemplo continuam abrindo', async () => {
-    const arquivo = readFileSync(new URL('../exemplos/exemplo-v1.json', import.meta.url), 'utf8')
+  it.each([1, 2])('backup de exemplo da versão %i continua abrindo', async (v) => {
+    const arquivo = readFileSync(new URL(`../exemplos/exemplo-v${v}.json`, import.meta.url), 'utf8')
     await restaurar(db, lerBackup(arquivo), '1')
     expect(await db.habitos.count()).toBe(2)
     expect(await db.registros.count()).toBe(2)
+    expect(await db.metas.count()).toBe(v === 1 ? 0 : 2)
   })
   it('avisa depois de 7 dias', () => {
     const DIA = 86_400_000
@@ -176,19 +179,60 @@ describe('backup', () => {
 })
 
 describe('migração', () => {
-  it('abrir com uma versão nova do banco mantém os dados', async () => {
-    const id = await popular()
-    const nome = db.name
-    db.close()
-    const futuro = new Dexie(nome)
-    futuro.version(1).stores({ habitos: 'id, ordem, categoriaId' })
-    futuro.version(2).stores({ metas: 'id' })
-    await futuro.open()
-    expect(await futuro.table('habitos').get(id)).toMatchObject({ nome: 'Água' })
-    futuro.close()
+  it('quem já usa a versão 1 mantém tudo ao abrir a versão nova', async () => {
+    await db.delete()
+    const v1 = JSON.parse(readFileSync(new URL('../exemplos/exemplo-v1.json', import.meta.url), 'utf8'))
+    const antigo = new Dexie(db.name)
+    antigo.version(1).stores({
+      categorias: 'id, ordem',
+      habitos: 'id, ordem, categoriaId',
+      regrasHabito: 'id, habitoId, &[habitoId+validaDe]',
+      registros: 'id, habitoId, dia, [habitoId+dia]',
+      cronometroAtivo: 'id',
+      ajustes: 'chave',
+      copiasSeguranca: 'id, criadaEm',
+    })
+    for (const [tabela, linhas] of Object.entries(v1.dados)) await antigo.table(tabela).bulkAdd(linhas as never[])
+    antigo.close()
+    db = new Banco(db.name)
+    expect((await gerarBackup(db, '2')).dados).toEqual({ ...v1.dados, metas: [], passosMeta: [], depositos: [] })
   })
 })
 
+describe('metas', () => {
+  const META = { ano: 2027, nome: 'Viagem', descricao: '', emoji: '✈️', cor: 'azul' as const, tipo: 'financeira' as const, alvoCentavos: 100000, prazo: null }
+
+  it('cofrinho não aceita saldo negativo', async () => {
+    const id = await salvarMeta(db, null, META)
+    await movimentar(db, id, 5000, '2027-01-01', '')
+    await expect(movimentar(db, id, -5001, '2027-01-02', '')).rejects.toThrow(SaldoInsuficiente)
+    await movimentar(db, id, -2000, '2027-01-02', '')
+    const [deposito] = await db.depositos.filter((d) => d.centavos > 0).toArray()
+    await expect(apagarMovimento(db, deposito!.id)).rejects.toThrow(SaldoInsuficiente)
+    expect(somarCentavos(await db.depositos.toArray())).toBe(3000)
+  })
+  it('entram no backup e excluir leva passos e depósitos', async () => {
+    const id = await salvarMeta(db, null, META)
+    await adicionarPasso(db, id, 'Pesquisar')
+    await movimentar(db, id, 1, '2027-01-01', 'nota')
+    const antes = await gerarBackup(db, '2')
+    await excluirMeta(db, id)
+    for (const t of [db.metas, db.passosMeta, db.depositos]) expect(await t.count()).toBe(0)
+    await restaurar(db, lerBackup(JSON.stringify(antes)), '2')
+    expect((await gerarBackup(db, '2')).dados).toMatchObject({ metas: antes.dados.metas, passosMeta: antes.dados.passosMeta, depositos: antes.dados.depositos })
+  })
+  it('só com metas também guarda cópia antes de restaurar', async () => {
+    await salvarMeta(db, null, META)
+    await restaurar(db, await gerarBackup(db, '2'), '2')
+    expect(await db.copiasSeguranca.count()).toBe(1)
+  })
+  it('recusa depósito de meta que não existe e centavo quebrado', () => {
+    const v2 = readFileSync(new URL('../exemplos/exemplo-v2.json', import.meta.url), 'utf8')
+    expect(() => lerBackup(v2)).not.toThrow()
+    expect(() => lerBackup(v2.replace('"metaId": "m2"', '"metaId": "x"'))).toThrow(/não existe/)
+    expect(() => lerBackup(v2.replace('5050', '50.5'))).toThrow(/inválido/)
+  })
+})
 describe('lembrete .ics', () => {
   const habito = { ...HABITO, id: 'h', nome: 'Ler, orar; amar', ordem: 1, arquivadoEm: null, criadoEm: 0 } as Habito
   const regra = (frequencia: Frequencia): RegraHabito => ({ ...REGRA, id: 'r', habitoId: 'h', validaDe: '2026-12-01', frequencia })

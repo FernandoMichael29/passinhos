@@ -107,7 +107,7 @@ export function Ajustes() {
       </section>
       <section className="bloco">
         <h2 className="subtitulo">Apagar tudo</h2>
-        <p>Remove hábitos, registros e cópias deste aparelho. Exporte um backup antes.</p>
+        <p>Remove hábitos, registros, metas e cópias deste aparelho. Exporte um backup antes.</p>
         <button type="button" className="botao claro perigo-texto" onClick={() => setApagar(true)}>
           Apagar tudo
         </button>

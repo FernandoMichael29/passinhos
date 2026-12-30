@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { Deposito, Meta, PassoMeta } from '../dominio/metas'
 import type {
   Ajuste,
   Categoria,
@@ -23,6 +24,9 @@ export class Banco extends Dexie {
   cronometroAtivo!: EntityTable<CronometroAtivo, 'id'>
   ajustes!: EntityTable<Ajuste, 'chave'>
   copiasSeguranca!: EntityTable<CopiaSeguranca, 'id'>
+  metas!: EntityTable<Meta, 'id'>
+  passosMeta!: EntityTable<PassoMeta, 'id'>
+  depositos!: EntityTable<Deposito, 'id'>
 
   constructor(nome = 'passinhos') {
     super(nome)
@@ -34,6 +38,11 @@ export class Banco extends Dexie {
       cronometroAtivo: 'id',
       ajustes: 'chave',
       copiasSeguranca: 'id, criadaEm',
+    })
+    this.version(2).stores({
+      metas: 'id, ordem',
+      passosMeta: 'id, metaId, ordem',
+      depositos: 'id, metaId',
     })
   }
 }

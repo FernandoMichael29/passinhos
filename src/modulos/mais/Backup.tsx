@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { entregar } from '../../app/arquivos'
-import { ErroBackup, gerarBackup, lerBackup, nomeDoArquivo, restaurar, resumir, type Backup as TipoBackup } from '../../backup/backup'
+import { ErroBackup, gerarBackup, lerBackup, nomeDoArquivo, restaurar, resumir, temDados, type Backup as TipoBackup } from '../../backup/backup'
 import { banco } from '../../banco/banco'
 import { diaLocal } from '../../dominio/datas'
 import { Confirmar } from '../../ui/Folha'
@@ -10,7 +10,7 @@ import { Voltar } from './Mais'
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' })
 const conta = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 const contagem = (r: ReturnType<typeof resumir>) =>
-  `${conta(r.habitos, 'hábito', 'hábitos')}, ${conta(r.registros, 'registro', 'registros')} e ${conta(r.categorias, 'categoria', 'categorias')}`
+  `${conta(r.habitos, 'hábito', 'hábitos')}, ${conta(r.registros, 'registro', 'registros')}, ${conta(r.categorias, 'categoria', 'categorias')} e ${conta(r.metas, 'meta', 'metas')}`
 
 export function Backup() {
   const campo = useRef<HTMLInputElement>(null)
@@ -117,7 +117,7 @@ export function Backup() {
               <p>
                 <strong>Sai:</strong> {contagem(resumir(pendente.atual))}.
               </p>
-              {pendente.atual.dados.habitos.length > 0 && <p>Uma cópia do que sai fica guardada nesta tela.</p>}
+              {temDados(pendente.atual) && <p>Uma cópia do que sai fica guardada nesta tela.</p>}
             </>
           }
           confirmar="Substituir"

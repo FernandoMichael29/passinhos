@@ -3,12 +3,12 @@ import { diaValido } from '../dominio/datas'
 import { CORES } from '../dominio/tipos'
 
 export const FORMATO = 'passinhos-backup'
-export const VERSAO_SCHEMA = 1
+export const VERSAO_SCHEMA = 2
 export const DIAS_PARA_AVISO = 7
 const COPIAS_GUARDADAS = 3
 
 /** Tabelas do backup. `copiasSeguranca` fica de fora: são cópias destas mesmas. */
-export const TABELAS = ['categorias', 'habitos', 'regrasHabito', 'registros', 'cronometroAtivo', 'ajustes'] as const
+export const TABELAS = ['categorias', 'habitos', 'regrasHabito', 'registros', 'cronometroAtivo', 'ajustes', 'metas', 'passosMeta', 'depositos'] as const
 type Tabela = (typeof TABELAS)[number]
 type Linha = Record<string, unknown>
 
@@ -23,7 +23,10 @@ export interface Backup {
 export class ErroBackup extends Error {}
 
 /** Converte backups antigos: a posição n leva da versão n+1 para a n+2. */
-const MIGRACOES: ((dados: Backup['dados']) => Backup['dados'])[] = []
+const MIGRACOES: ((dados: Backup['dados']) => Backup['dados'])[] = [
+  // 1 para 2: metas não existiam.
+  (dados) => ({ ...dados, metas: [], passosMeta: [], depositos: [] }),
+]
 
 export async function gerarBackup(db: Banco, versaoApp: string, agora = new Date()): Promise<Backup> {
   return db.transaction('r', TABELAS.map((t) => db.table(t)), async () => {
@@ -97,6 +100,29 @@ const CAMPOS: Record<Tabela, Record<string, Teste>> = {
     atualizadoEm: num,
   },
   cronometroAtivo: { id: um('ativo'), habitoId: id, dia, trechos },
+  metas: {
+    id,
+    ano: inteiro(2000, 9999),
+    nome: texto,
+    descricao: texto,
+    emoji: texto,
+    cor: um(...CORES),
+    tipo: um('plano', 'financeira'),
+    alvoCentavos: ou(inteiro(1, Number.MAX_SAFE_INTEGER)),
+    prazo: ou(dia),
+    concluidaEm: ou(num),
+    ordem: num,
+    criadoEm: num,
+  },
+  passosMeta: { id, metaId: id, texto, feitoEm: ou(num), ordem: num },
+  depositos: {
+    id,
+    metaId: id,
+    dia,
+    centavos: inteiro(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+    nota: texto,
+    criadoEm: num,
+  },
   ajustes: { chave: id, valor: (v) => v === null || ['string', 'number', 'boolean'].includes(typeof v) },
 }
 
@@ -142,6 +168,15 @@ export function lerBackup(conteudo: string): Backup {
     'O backup tem registros de um hábito que não existe. Nada foi alterado.',
   )
   exigir([...habitos].every((h) => comRegra.has(h)), 'O backup tem um hábito sem meta. Nada foi alterado.')
+  const metas = new Set(dados.metas.map((m) => m.id))
+  exigir(
+    [...dados.passosMeta, ...dados.depositos].every((l) => metas.has(l.metaId)),
+    'O backup tem passos ou depósitos de uma meta que não existe. Nada foi alterado.',
+  )
+  exigir(
+    dados.metas.every((m) => m.tipo !== 'financeira' || m.alvoCentavos !== null),
+    'O backup tem um cofrinho sem valor alvo. Nada foi alterado.',
+  )
   return { ...b, versaoSchema: VERSAO_SCHEMA, dados }
 }
 
@@ -149,7 +184,10 @@ export const resumir = (b: Pick<Backup, 'dados'>) => ({
   habitos: b.dados.habitos.length,
   registros: b.dados.registros.length,
   categorias: b.dados.categorias.length,
+  metas: b.dados.metas.length,
 })
+
+export const temDados = (b: Pick<Backup, 'dados'>): boolean => b.dados.habitos.length + b.dados.metas.length > 0
 
 /** Troca tudo em uma única transação: ou entra inteiro, ou nada muda. Guarda antes uma cópia do estado atual. */
 export async function restaurar(
@@ -162,7 +200,7 @@ export async function restaurar(
   const tabelas = [...TABELAS.map((t) => db.table(t)), db.copiasSeguranca]
   await db.transaction('rw', tabelas, async () => {
     const atual = await gerarBackup(db, versaoApp)
-    if (atual.dados.habitos.length > 0) {
+    if (temDados(atual)) {
       await db.copiasSeguranca.add({ id: novoId(), criadaEm: Date.now(), motivo, conteudo: JSON.stringify(atual) })
       const antigas = await db.copiasSeguranca.orderBy('criadaEm').reverse().offset(COPIAS_GUARDADAS).primaryKeys()
       await db.copiasSeguranca.bulkDelete(antigas)
@@ -183,9 +221,9 @@ export async function apagarTudo(db: Banco): Promise<void> {
   })
 }
 
-/** Avisar? Conta desde o último backup ou, se nunca houve, desde o primeiro hábito. */
-export function backupAtrasado(ultimoBackup: number | null, primeiroHabito: number | null, agora = Date.now()): boolean {
-  const base = ultimoBackup ?? primeiroHabito
+/** Avisar? Conta desde o último backup ou, se nunca houve, desde o primeiro hábito ou meta. */
+export function backupAtrasado(ultimoBackup: number | null, primeiroItem: number | null, agora = Date.now()): boolean {
+  const base = ultimoBackup ?? primeiroItem
   return base !== null && agora - base > DIAS_PARA_AVISO * 86_400_000
 }
 

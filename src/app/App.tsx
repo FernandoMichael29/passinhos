@@ -5,6 +5,7 @@ import { Hoje } from '../modulos/hoje/Hoje'
 import { Ajustes } from '../modulos/mais/Ajustes'
 import { Backup } from '../modulos/mais/Backup'
 import { Mais } from '../modulos/mais/Mais'
+import { Metas } from '../modulos/metas/Metas'
 import { Icone, type NomeIcone } from '../ui/Icone'
 import { useRota } from './ganchos'
 
@@ -24,6 +25,7 @@ const EM_BREVE: Record<string, { nome: string; texto: string }> = {
 
 function Tela({ rota }: { rota: string }) {
   if (rota === 'mais') return <Mais />
+  if (rota === 'mais/metas') return <Metas />
   if (rota === 'mais/backup') return <Backup />
   if (rota === 'mais/ajustes') return <Ajustes />
   const breve = EM_BREVE[rota]
@@ -70,8 +72,8 @@ export function App() {
 
   useEffect(() => {
     // Pede só depois que existe algo a proteger.
-    void banco.habitos.count().then((n) => {
-      if (n > 0) void navigator.storage?.persist?.()
+    void Promise.all([banco.habitos.count(), banco.metas.count()]).then(([h, m]) => {
+      if (h + m > 0) void navigator.storage?.persist?.()
     })
   }, [rota])
 
