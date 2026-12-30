@@ -334,7 +334,7 @@ export function FormHabito({
               { valor: 'noite', nome: 'Noite' },
             ]}
           />
-          <Chave nome="Lembrete" ligada={comLembrete} aoMudar={setComLembrete} ajuda="Pelo Calendário do iPhone. Adicione o evento ao abrir o hábito." />
+          <Chave nome="Lembrete" ligada={comLembrete} aoMudar={setComLembrete} ajuda="O app não toca sozinho. Ao abrir o hábito, veja como criar o alarme no iPhone." />
           {comLembrete && (
             <label className="campo">
               <span>Horário</span>

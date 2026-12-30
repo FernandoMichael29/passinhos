@@ -339,7 +339,8 @@ dialog::backdrop { background: rgb(47 59 45 / 0.4); }
 
 /* Ajuda */
 .ajuda summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: #47593f; cursor: pointer; }
-.ajuda ol { margin: 4px 0 12px; padding-left: 20px; display: grid; gap: 8px; }
+.ajuda-corpo { display: grid; gap: 12px; padding-top: 4px; }
+.passos { margin: 0; padding-left: 22px; display: grid; gap: 8px; overflow-wrap: anywhere; }
 
 /* Logo */
 .logo { border-radius: 24%; flex: none; }

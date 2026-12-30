@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { diaDaSemana, diaLocal, diaValido, fimDoMes, inicioDaSemana, semanaDe, somarDias } from '../../src/dominio/datas'
-import { formatarTempo, lerNumero, relogio } from '../../src/dominio/formato'
+import { formatarTempo, lerNumero, relogio, repeticaoNoRelogio } from '../../src/dominio/formato'
 import { agendadoEm, conclusaoDoDia, progressoEm, regraEm, sequenciaAtual, vezesNoPeriodo } from '../../src/dominio/habitos'
 import { anoPadrao, formatarCentavos, lerCentavos, progressoDaMeta } from '../../src/dominio/metas'
 import { estaRodando, pausar, retomar, segundosDecorridos } from '../../src/dominio/tempo'
@@ -206,6 +206,20 @@ describe('metas', () => {
   it('abre em 2027 e depois acompanha o ano', () => {
     expect(anoPadrao('2026-12-29')).toBe(2027)
     expect(anoPadrao('2028-01-01')).toBe(2028)
+  })
+})
+
+describe('alarme no Relógio', () => {
+  const r = (frequencia: Frequencia, periodoMeta: 'dia' | 'semana' = 'dia') => repeticaoNoRelogio({ frequencia, periodoMeta })
+  it('diz quais dias marcar', () => {
+    expect(r({ tipo: 'todos' })).toBe('os 7 dias da semana')
+    expect(r({ tipo: 'diasSemana', dias: [4, 0, 2] })).toBe('segunda, quarta e sexta')
+    expect(r({ tipo: 'aCada', intervalo: 1 })).toBe('os 7 dias da semana')
+    expect(r({ tipo: 'diasMes', dias: [5] }, 'semana')).toBe('os 7 dias da semana')
+  })
+  it('avisa quando o Relógio não consegue repetir assim', () => {
+    expect(r({ tipo: 'aCada', intervalo: 3 })).toBeNull()
+    expect(r({ tipo: 'diasMes', dias: [5] })).toBeNull()
   })
 })
 

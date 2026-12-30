@@ -20,6 +20,7 @@ import {
   formatarValor,
   lerNumero,
   relogio,
+  repeticaoNoRelogio,
 } from '../../dominio/formato'
 import { progressoEm, regraEm, sequenciaAtual } from '../../dominio/habitos'
 import { estaRodando, segundosDecorridos } from '../../dominio/tempo'
@@ -161,6 +162,7 @@ function Lembrete({ item, hoje }: { item: Item; hoje: Dia }) {
   const { habito, regras } = item
   const [aviso, setAviso] = useState('')
   if (!habito.lembrete) return null
+  const repetir = repeticaoNoRelogio(regraEm(regras, hoje) ?? regras[0]!)
 
   function arquivo(): File | null {
     const texto = gerarIcs(habito, regraEm(regras, hoje)!, hoje)
@@ -176,41 +178,57 @@ function Lembrete({ item, hoje }: { item: Item; hoje: Dia }) {
       <h3>
         <Icone nome="sino" tamanho={20} /> Lembrete às {habito.lembrete.hora}
       </h3>
-      <p className="suave">
-        O aviso é dado pelo Calendário do iPhone. Adicione o evento uma vez. Se mudar o horário ou os dias, apague o evento antigo no
-        Calendário e adicione de novo.
-      </p>
-      <div className="linha-botoes">
-        <button
-          type="button"
-          className="botao claro"
-          onClick={() => {
-            const a = arquivo()
-            if (a) void entregar(a)
-          }}
-        >
-          Adicionar ao Calendário
-        </button>
-        <button
-          type="button"
-          className="botao texto"
-          onClick={() => {
-            const a = arquivo()
-            if (a) baixar(a)
-          }}
-        >
-          Não abriu? Baixar arquivo
-        </button>
-      </div>
-      <details className="ajuda">
-        <summary>O alerta não tocou?</summary>
-        <ol>
-          <li>No Calendário, abra o evento e veja se “Alerta” está em “Na hora do evento”. Se estiver em “Nenhum”, escolha essa opção.</li>
-          <li>Em Ajustes, Notificações, Calendário, permita as notificações e ligue os sons.</li>
-          <li>Desligue o modo silencioso e veja se algum Foco, como Não Perturbe, está ativo.</li>
-          <li>Se o evento estiver em uma agenda do Gmail, mude para uma agenda do iCloud.</li>
-        </ol>
-        <p>O Calendário dá um toque curto. Para algo que toque até você desligar, crie também um alarme no app Relógio.</p>
+      {repetir ? (
+        <>
+          <p>Para tocar de verdade, crie um alarme no iPhone. Ele não usa e-mail nem internet e toca até no modo silencioso.</p>
+          <ol className="passos">
+            <li>Abra o app Relógio, toque em Alarmes e no botão +.</li>
+            <li>
+              Escolha <strong>{habito.lembrete.hora}</strong>.
+            </li>
+            <li>
+              Em Repetir, marque <strong>{repetir}</strong>.
+            </li>
+            <li>
+              Em Etiqueta, escreva <strong>{habito.nome}</strong> e salve.
+            </li>
+          </ol>
+          <p className="suave">Se mudar o horário ou os dias aqui, mude também no Relógio.</p>
+        </>
+      ) : (
+        <p>O alarme do Relógio só repete por dia da semana. Para esta frequência, use o Calendário.</p>
+      )}
+      <details className="ajuda" open={!repetir}>
+        <summary>{repetir ? 'Prefere um aviso discreto no Calendário?' : 'Aviso no Calendário'}</summary>
+        <div className="ajuda-corpo">
+          <p>
+            O Calendário dá um toque curto. Adicione o evento uma vez, salve em uma agenda do iCloud e confira se “Alerta” está em “Na hora
+            do evento”. Se mudar o horário ou os dias, apague o evento antigo e adicione de novo.
+          </p>
+          <div className="linha-botoes">
+            <button
+              type="button"
+              className="botao claro"
+              onClick={() => {
+                const a = arquivo()
+                if (a) void entregar(a)
+              }}
+            >
+              Adicionar ao Calendário
+            </button>
+            <button
+              type="button"
+              className="botao texto"
+              onClick={() => {
+                const a = arquivo()
+                if (a) baixar(a)
+              }}
+            >
+              Não abriu? Baixar arquivo
+            </button>
+          </div>
+          <p>Não tocou? Em Ajustes, Notificações, Calendário, ligue as notificações e os sons. O modo silencioso e os Focos também calam esse aviso.</p>
+        </div>
       </details>
       {aviso && (
         <p className="erro" role="alert">

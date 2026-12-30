@@ -83,3 +83,13 @@ export function descreverRegra(h: Pick<Habito, 'tipo' | 'unidade'>, r: Pick<Regr
   const meta = `${formatarValor(h, r.meta)} ${POR[r.periodoMeta]}`
   return r.periodoMeta === 'dia' ? `${meta}, ${descreverFrequencia(r.frequencia)}` : meta
 }
+
+const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
+
+/** O que marcar em "Repetir" no Relógio do iPhone, que só repete por dia da semana. `null` = não dá para representar. */
+export function repeticaoNoRelogio({ periodoMeta, frequencia: f }: Pick<RegraHabito, 'periodoMeta' | 'frequencia'>): string | null {
+  if (periodoMeta !== 'dia') return 'os 7 dias da semana'
+  if (f.tipo === 'diasMes' || (f.tipo === 'aCada' && f.intervalo > 1)) return null
+  if (f.tipo !== 'diasSemana' || f.dias.length === 7) return 'os 7 dias da semana'
+  return new Intl.ListFormat('pt-BR').format([...f.dias].sort((a, b) => a - b).map((d) => DIAS[d]!))
+}
